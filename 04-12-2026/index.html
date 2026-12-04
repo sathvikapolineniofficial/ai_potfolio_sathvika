@@ -1,0 +1,2115 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RESUMEIQ — Build Your Resume. Boost Your Career.</title>
+
+  <!-- Google Fonts: Inter & Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#101B3D',
+            'navy-light': '#1A2A5A',
+            electric: '#4169E1',
+            'electric-dark': '#3254BD',
+            accentPurple: '#805AD5',
+            accentCyan: '#22D3EE',
+            surface: '#F4F7FC',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Poppins', 'Inter', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 4px 20px -2px rgba(16, 27, 61, 0.06), 0 2px 8px -2px rgba(16, 27, 61, 0.04)',
+            card: '0 10px 30px -5px rgba(16, 27, 61, 0.08)',
+            glow: '0 0 25px rgba(65, 105, 225, 0.25)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- PDF.js for client-side PDF text extraction -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- Mammoth.js for client-side DOCX text extraction -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <!-- jsPDF for generating downloadable PDF Analysis Reports -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F8FAFF;
+      color: #101B3D;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Poppins', 'Inter', sans-serif;
+    }
+
+    /* Scanning laser animation for Hero & Analysis screen */
+    @keyframes scanBeam {
+      0% { transform: translateY(0%); opacity: 0.85; }
+      50% { transform: translateY(210px); opacity: 1; }
+      100% { transform: translateY(0%); opacity: 0.85; }
+    }
+    .animate-scan {
+      animation: scanBeam 2.8s ease-in-out infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      50% { transform: scale(1.06); opacity: 0.25; }
+      100% { transform: scale(0.95); opacity: 0.7; }
+    }
+    .animate-pulse-ring {
+      animation: pulseRing 2.2s ease-in-out infinite;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.45s ease-out forwards;
+    }
+
+    /* Smooth SVG circular progress transitions */
+    .gauge-circle {
+      transition: stroke-dashoffset 1.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F4F7FC;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-electric/20 selection:text-navy min-h-screen flex flex-col">
+
+  <!-- ==================== NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20">
+        <!-- Brand Logo -->
+        <button id="nav-logo" type="button" class="flex items-center gap-2.5 group focus:outline-none">
+          <div class="w-10 h-10 rounded-xl bg-navy flex items-center justify-center shadow-sm group-hover:bg-electric transition-colors duration-200">
+            <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              <circle cx="17" cy="6" r="2.2" fill="#22D3EE" stroke="none" />
+            </svg>
+          </div>
+          <div class="text-left">
+            <span class="font-display font-extrabold text-xl tracking-tight text-navy">RESUME<span class="text-electric">IQ</span></span>
+            <p class="text-[10px] font-medium text-slate-500 -mt-1 hidden sm:block tracking-wide">PLACEMENT READINESS AI</p>
+          </div>
+        </button>
+
+        <!-- Desktop Navigation Links -->
+        <nav class="hidden md:flex items-center gap-8">
+          <button type="button" data-nav="home" class="nav-link text-sm font-medium text-slate-700 hover:text-electric transition-colors">Home</button>
+          <button type="button" data-nav="how-it-works" class="nav-link text-sm font-medium text-slate-700 hover:text-electric transition-colors">How It Works</button>
+          <button type="button" data-nav="features" class="nav-link text-sm font-medium text-slate-700 hover:text-electric transition-colors">Features</button>
+          <button type="button" id="nav-analyze-btn" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-electric hover:bg-electric-dark text-white text-sm font-semibold shadow-sm hover:shadow-md transition-all duration-200">
+            <span>Analyze Resume</span>
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </nav>
+
+        <!-- Mobile Menu Button -->
+        <button id="mobile-menu-toggle" type="button" aria-label="Toggle navigation menu" class="md:hidden p-2.5 rounded-xl text-navy hover:bg-slate-100 focus:outline-none">
+          <svg id="menu-icon-open" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <svg id="menu-icon-close" class="w-6 h-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <div id="mobile-menu" class="hidden md:hidden pb-4 pt-2 border-t border-slate-100 space-y-2">
+        <button type="button" data-nav="home" class="block w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-electric">Home</button>
+        <button type="button" data-nav="how-it-works" class="block w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-electric">How It Works</button>
+        <button type="button" data-nav="features" class="block w-full text-left px-3 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-electric">Features</button>
+        <button type="button" id="mobile-analyze-btn" class="w-full mt-2 px-4 py-3 rounded-xl bg-electric text-white text-sm font-semibold text-center shadow-sm">
+          Analyze Resume
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== GLOBAL TOAST NOTIFICATION ==================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none"></div>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main class="flex-1">
+
+    <!-- ================================================================ -->
+    <!-- PAGE 1: HOME / LANDING PAGE                                      -->
+    <!-- ================================================================ -->
+    <section id="view-home" class="animate-fade-up">
+      <!-- Hero Section -->
+      <div class="relative overflow-hidden bg-white border-b border-slate-200/70">
+        <!-- Subtle background geometric accent -->
+        <div class="absolute inset-0 pointer-events-none opacity-40" style="background-image: radial-gradient(#4169E1 0.75px, transparent 0.75px); background-size: 28px 28px;"></div>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+            <!-- Hero Left Copy -->
+            <div class="lg:col-span-6 space-y-6">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-electric/10 border border-electric/20 text-electric text-xs font-semibold tracking-wide">
+                <span class="w-2 h-2 rounded-full bg-accentCyan animate-pulse"></span>
+                Built for Engineering Campus Placements (CSE • ECE • EEE • Mech)
+              </div>
+
+              <h1 class="text-4xl sm:text-5xl lg:text-[3.35rem] font-extrabold text-navy leading-[1.12] tracking-tight">
+                Is Your Resume <span class="text-electric">Placement-Ready?</span>
+              </h1>
+
+              <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
+                Don't let a weak resume stop your dream placement. Get an instant AI-powered evaluation and discover exactly how to improve your resume.
+              </p>
+
+              <p class="text-sm text-slate-500 leading-relaxed max-w-xl border-l-4 border-accentCyan pl-4">
+                Your personal AI-powered resume evaluator. Upload your resume, discover your strengths, identify missing sections, and get placement-ready with intelligent feedback.
+              </p>
+
+              <!-- Hero CTAs -->
+              <div class="flex flex-col sm:flex-row gap-3.5 pt-2">
+                <button type="button" id="hero-analyze-btn" class="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-electric hover:bg-electric-dark text-white font-semibold text-base shadow-card hover:shadow-glow transition-all duration-200">
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  Analyze My Resume
+                </button>
+                <button type="button" id="hero-how-btn" class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-navy font-semibold text-base border border-slate-300 transition-all duration-200">
+                  How It Works
+                </button>
+              </div>
+
+              <!-- Trust / Rubric Highlights -->
+              <div class="pt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium text-slate-500">
+                <span class="flex items-center gap-1.5">
+                  <svg class="w-4 h-4 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                  PDF &amp; DOCX Support
+                </span>
+                <span class="flex items-center gap-1.5">
+                  <svg class="w-4 h-4 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                  100-Point Weighted Rubric
+                </span>
+                <span class="flex items-center gap-1.5">
+                  <svg class="w-4 h-4 text-emerald-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                  Fresher-Friendly Scoring
+                </span>
+              </div>
+            </div>
+
+            <!-- Hero Right Visual Illustration (Digital Resume + AI Scanning + Score Card) -->
+            <div class="lg:col-span-6 flex justify-center">
+              <div class="relative w-full max-w-lg">
+                <!-- Main Mock Digital Resume Card -->
+                <div class="relative bg-white rounded-2xl border border-slate-200 shadow-card p-6 sm:p-7 overflow-hidden">
+                  <!-- Animated AI Scanning Laser -->
+                  <div class="animate-scan absolute left-0 right-0 top-6 h-1 bg-accentCyan/80 shadow-[0_0_16px_4px_rgba(34,211,238,0.45)] z-10 pointer-events-none"></div>
+
+                  <!-- Mock Resume Header -->
+                  <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+                    <div class="flex items-center gap-3">
+                      <div class="w-11 h-11 rounded-xl bg-navy text-white font-display font-bold flex items-center justify-center text-sm">AR</div>
+                      <div>
+                        <div class="h-3.5 w-36 bg-navy/85 rounded-full"></div>
+                        <div class="h-2.5 w-48 bg-slate-300 rounded-full mt-2"></div>
+                      </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-electric/10 text-electric text-xs font-semibold">B.Tech Final Year</span>
+                  </div>
+
+                  <!-- Mock Resume Sections -->
+                  <div class="space-y-4">
+                    <div>
+                      <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Technical Skills</span>
+                        <span class="text-[11px] font-semibold text-emerald-600">18/20</span>
+                      </div>
+                      <div class="flex flex-wrap gap-1.5">
+                        <span class="px-2.5 py-1 rounded-md bg-surface text-navy text-xs font-medium border border-slate-200">Python</span>
+                        <span class="px-2.5 py-1 rounded-md bg-surface text-navy text-xs font-medium border border-slate-200">C / C++</span>
+                        <span class="px-2.5 py-1 rounded-md bg-surface text-navy text-xs font-medium border border-slate-200">Embedded Systems</span>
+                        <span class="px-2.5 py-1 rounded-md bg-surface text-navy text-xs font-medium border border-slate-200">SQL</span>
+                        <span class="px-2.5 py-1 rounded-md bg-surface text-navy text-xs font-medium border border-slate-200">Git</span>
+                      </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-xl bg-surface border border-slate-200/70">
+                      <div class="flex items-center justify-between mb-2">
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Academic Projects</span>
+                        <span class="text-[11px] font-semibold text-electric">22/25</span>
+                      </div>
+                      <div class="h-2.5 w-3/4 bg-slate-300 rounded-full mb-2"></div>
+                      <div class="h-2 w-full bg-slate-200 rounded-full mb-1.5"></div>
+                      <div class="h-2 w-5/6 bg-slate-200 rounded-full"></div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                      <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/70">
+                        <p class="text-[11px] font-semibold text-emerald-700">Education Verified</p>
+                        <p class="text-xs text-slate-600 mt-0.5">CGPA &amp; Degree detected</p>
+                      </div>
+                      <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200/80">
+                        <p class="text-[11px] font-semibold text-amber-700">AI Suggestion</p>
+                        <p class="text-xs text-slate-600 mt-0.5">Add measurable outcomes</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Floating Score Badge -->
+                <div class="hidden sm:flex items-center gap-3 absolute -top-5 -right-5 bg-navy text-white px-4 py-3 rounded-2xl shadow-card border border-navy-light">
+                  <div class="relative w-12 h-12 flex items-center justify-center">
+                    <svg class="w-12 h-12 -rotate-90" viewBox="0 0 44 44">
+                      <circle cx="22" cy="22" r="18" fill="none" stroke="#1E3063" stroke-width="4" />
+                      <circle cx="22" cy="22" r="18" fill="none" stroke="#22D3EE" stroke-width="4" stroke-dasharray="113" stroke-dashoffset="20" stroke-linecap="round" />
+                    </svg>
+                    <span class="absolute text-xs font-bold">84</span>
+                  </div>
+                  <div>
+                    <p class="text-[10px] uppercase tracking-wider text-accentCyan font-semibold">Resume Score</p>
+                    <p class="text-sm font-bold">Placement Ready</p>
+                  </div>
+                </div>
+
+                <!-- Floating AI Tag -->
+                <div class="hidden sm:flex items-center gap-2 absolute -bottom-4 -left-4 bg-white px-4 py-2.5 rounded-xl shadow-card border border-slate-200">
+                  <span class="w-2.5 h-2.5 rounded-full bg-accentPurple"></span>
+                  <span class="text-xs font-semibold text-navy">6 Weighted Sections Evaluated</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Features Section -->
+      <div id="section-features" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+        <div class="text-center max-w-2xl mx-auto mb-14">
+          <span class="text-xs font-bold uppercase tracking-widest text-electric">Platform Capabilities</span>
+          <h2 class="mt-2 text-3xl sm:text-4xl font-bold text-navy">Everything You Need to Stand Out</h2>
+          <p class="mt-3 text-slate-600">Designed specifically around campus placement rubrics used by engineering recruiters and technical panels.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <!-- Feature 1 -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-soft hover:shadow-card hover:-translate-y-1 transition-all duration-200">
+            <div class="w-12 h-12 rounded-xl bg-electric/10 text-electric flex items-center justify-center mb-5">
+              <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-navy mb-2">AI Resume Scoring</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">Get an objective overall score out of 100 calculated transparently from your actual resume content.</p>
+          </div>
+
+          <!-- Feature 2 -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-soft hover:shadow-card hover:-translate-y-1 transition-all duration-200">
+            <div class="w-12 h-12 rounded-xl bg-accentPurple/10 text-accentPurple flex items-center justify-center mb-5">
+              <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-navy mb-2">Section-Wise Analysis</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">Evaluate skills, education, academic projects, internships, certifications, and professional summary.</p>
+          </div>
+
+          <!-- Feature 3 -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-soft hover:shadow-card hover:-translate-y-1 transition-all duration-200">
+            <div class="w-12 h-12 rounded-xl bg-accentCyan/15 text-cyan-700 flex items-center justify-center mb-5">
+              <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-navy mb-2">Smart Recommendations</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">Discover what is missing, why marks were deducted, and prioritized actions to boost your score.</p>
+          </div>
+
+          <!-- Feature 4 -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-soft hover:shadow-card hover:-translate-y-1 transition-all duration-200">
+            <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-5">
+              <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-bold text-navy mb-2">Placement Readiness</h3>
+            <p class="text-sm text-slate-600 leading-relaxed">Understand how prepared your resume is for campus recruitment drives without penalizing freshers.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- How It Works Section -->
+      <div id="section-how-it-works" class="bg-white border-y border-slate-200/80 py-16 sm:py-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-2xl mx-auto mb-14">
+            <span class="text-xs font-bold uppercase tracking-widest text-accentPurple">Simple 3-Step Process</span>
+            <h2 class="mt-2 text-3xl sm:text-4xl font-bold text-navy">How RESUMEIQ Works</h2>
+            <p class="mt-3 text-slate-600">From upload to actionable placement feedback in under a minute.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
+            <!-- Step 1 -->
+            <div class="relative bg-surface rounded-2xl p-7 border border-slate-200/80 text-center">
+              <div class="w-14 h-14 rounded-2xl bg-navy text-white font-display font-bold text-xl flex items-center justify-center mx-auto mb-5 shadow-sm">
+                01
+              </div>
+              <h3 class="text-lg font-bold text-navy mb-2">Upload Your Resume</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">Drag and drop your latest resume in PDF or DOCX format. We extract your actual text securely in the browser.</p>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="relative bg-surface rounded-2xl p-7 border border-slate-200/80 text-center">
+              <div class="w-14 h-14 rounded-2xl bg-electric text-white font-display font-bold text-xl flex items-center justify-center mx-auto mb-5 shadow-sm">
+                02
+              </div>
+              <h3 class="text-lg font-bold text-navy mb-2">AI Analyzes Your Resume</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">Our AI reviews each section against a transparent 100-point engineering placement rubric.</p>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="relative bg-surface rounded-2xl p-7 border border-slate-200/80 text-center">
+              <div class="w-14 h-14 rounded-2xl bg-accentPurple text-white font-display font-bold text-xl flex items-center justify-center mx-auto mb-5 shadow-sm">
+                03
+              </div>
+              <h3 class="text-lg font-bold text-navy mb-2">Receive Score &amp; Suggestions</h3>
+              <p class="text-sm text-slate-600 leading-relaxed">Explore your gamified scorecard, missing section alerts, improvement roadmap, and export a PDF report.</p>
+            </div>
+          </div>
+
+          <!-- Final Home CTA -->
+          <div class="mt-14 text-center">
+            <div class="inline-flex flex-col sm:flex-row items-center gap-6 bg-navy text-white rounded-2xl px-8 py-7 shadow-card max-w-3xl w-full justify-between">
+              <div class="text-center sm:text-left">
+                <h3 class="text-xl font-bold">Ready to check your placement score?</h3>
+                <p class="text-sm text-slate-300 mt-1">Build Your Resume. Boost Your Career.</p>
+              </div>
+              <button type="button" id="how-cta-btn" class="shrink-0 px-6 py-3.5 rounded-xl bg-electric hover:bg-electric-dark text-white font-semibold text-sm shadow-sm transition-all duration-200">
+                Start Your Resume Analysis
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- PAGE 2: RESUME UPLOAD SECTION                                    -->
+    <!-- ================================================================ -->
+    <section id="view-upload" class="hidden animate-fade-up py-12 sm:py-16">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Back to Home Link -->
+        <button type="button" id="upload-back-btn" class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 hover:text-navy mb-6 transition-colors">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+          Back to Home
+        </button>
+
+        <div class="bg-white rounded-3xl border border-slate-200/90 shadow-card p-6 sm:p-10">
+          <div class="text-center mb-8">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-electric/10 text-electric text-xs font-semibold mb-3">
+              Step 1 of 3 • Document Upload
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-bold text-navy">Let's Evaluate Your Resume</h1>
+            <p class="mt-2 text-slate-600 text-sm sm:text-base">
+              Upload your latest resume in PDF or DOCX format to receive a detailed evaluation.
+            </p>
+          </div>
+
+          <!-- Drag & Drop Zone -->
+          <div id="drop-zone" class="relative border-2 border-dashed border-slate-300 hover:border-electric bg-surface/60 hover:bg-electric/[0.03] rounded-2xl p-8 sm:p-12 text-center transition-all duration-200 cursor-pointer">
+            <input type="file" id="resume-file-input" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" class="hidden" />
+
+            <div class="w-16 h-16 rounded-2xl bg-electric/10 text-electric flex items-center justify-center mx-auto mb-4">
+              <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              </svg>
+            </div>
+
+            <p class="text-base font-semibold text-navy">Drag &amp; drop your resume here</p>
+            <p class="text-sm text-slate-500 mt-1">Supported formats: <strong class="text-navy">PDF, DOCX</strong> (Max size: 5 MB)</p>
+
+            <button type="button" id="browse-files-btn" class="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white border border-slate-300 hover:border-electric hover:text-electric text-navy text-sm font-semibold shadow-sm transition-all">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+              </svg>
+              Browse Files
+            </button>
+          </div>
+
+          <!-- Friendly Error Message Box -->
+          <div id="upload-error-box" class="hidden mt-4 p-4 rounded-xl bg-red-50 border border-red-200 flex items-start gap-3">
+            <svg class="w-5 h-5 text-red-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div>
+              <p class="text-sm font-semibold text-red-800">Unable to process file</p>
+              <p id="upload-error-text" class="text-xs text-red-700 mt-0.5"></p>
+            </div>
+          </div>
+
+          <!-- Uploaded File Preview Card -->
+          <div id="file-preview-card" class="hidden mt-6 p-5 rounded-2xl bg-surface border border-slate-200">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-center gap-3.5 min-w-0">
+                <div id="file-type-badge" class="w-12 h-12 rounded-xl bg-electric text-white font-bold text-xs flex items-center justify-center shrink-0 uppercase">
+                  PDF
+                </div>
+                <div class="min-w-0">
+                  <p id="uploaded-file-name" class="text-sm font-bold text-navy truncate">resume.pdf</p>
+                  <div class="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
+                    <span id="uploaded-file-size">0 KB</span>
+                    <span>•</span>
+                    <span id="uploaded-file-status" class="text-emerald-600 font-medium">Ready for AI Analysis</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="replace-file-btn" class="px-3.5 py-2 rounded-lg bg-white border border-slate-300 hover:border-electric text-xs font-semibold text-navy transition-colors">
+                  Replace
+                </button>
+                <button type="button" id="remove-file-btn" class="px-3.5 py-2 rounded-lg bg-red-50 hover:bg-red-100 text-xs font-semibold text-red-600 transition-colors">
+                  Remove
+                </button>
+              </div>
+            </div>
+
+            <!-- Upload / Extraction Progress Bar -->
+            <div class="mt-4">
+              <div class="flex items-center justify-between text-xs font-medium text-slate-600 mb-1.5">
+                <span id="upload-progress-label">Extracting resume content...</span>
+                <span id="upload-progress-pct">0%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div id="upload-progress-bar" class="h-full bg-electric rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Privacy & AI Processing Transparency Notice -->
+          <div class="mt-6 p-4 rounded-xl bg-blue-50/60 border border-blue-100 flex items-start gap-3">
+            <svg class="w-5 h-5 text-electric shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              <strong class="text-navy">Privacy &amp; AI Disclosure:</strong> Text is extracted locally in your browser using PDF.js/Mammoth.js and sent securely to Google's Gemini AI evaluation service strictly to generate your scorecard. Your file is never permanently stored.
+            </p>
+          </div>
+
+          <!-- Primary Action Button -->
+          <div class="mt-8">
+            <button type="button" id="start-analysis-btn" disabled class="w-full py-4 px-6 rounded-xl bg-electric disabled:bg-slate-300 disabled:cursor-not-allowed hover:bg-electric-dark text-white font-semibold text-base shadow-sm transition-all duration-200 flex items-center justify-center gap-2.5">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              Analyze My Resume
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- PAGE 3: AI ANALYSIS ANIMATION SCREEN                             -->
+    <!-- ================================================================ -->
+    <section id="view-analyzing" class="hidden animate-fade-up py-12 sm:py-16">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-white rounded-3xl border border-slate-200/90 shadow-card p-6 sm:p-10">
+          <!-- Header -->
+          <div class="text-center max-w-xl mx-auto mb-10">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-accentPurple/10 text-accentPurple text-xs font-semibold mb-3">
+              <span class="w-2 h-2 rounded-full bg-accentPurple animate-ping"></span>
+              AI Evaluation Engine Active
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-bold text-navy">RESUMEIQ is Analyzing Your Resume...</h1>
+            <p class="mt-2 text-sm sm:text-base text-slate-600">
+              Our AI is reviewing your resume to identify strengths, missing information, and placement opportunities.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <!-- Left: Animated Digital Resume + Neural AI Indicator -->
+            <div class="lg:col-span-5 flex flex-col items-center">
+              <div class="relative w-56 h-72 rounded-2xl bg-surface border-2 border-electric/30 p-5 overflow-hidden shadow-soft">
+                <!-- Scanning Beam -->
+                <div class="animate-scan absolute left-0 right-0 top-3 h-1 bg-accentCyan shadow-[0_0_16px_4px_rgba(34,211,238,0.65)] z-10"></div>
+
+                <!-- Document lines -->
+                <div class="flex items-center gap-2.5 mb-5">
+                  <div class="w-9 h-9 rounded-lg bg-navy/15"></div>
+                  <div class="space-y-1.5 flex-1">
+                    <div class="h-2.5 bg-navy/25 rounded-full w-4/5"></div>
+                    <div class="h-2 bg-slate-300 rounded-full w-3/5"></div>
+                  </div>
+                </div>
+                <div class="space-y-3">
+                  <div class="h-2 bg-slate-300 rounded-full w-full"></div>
+                  <div class="h-2 bg-slate-200 rounded-full w-5/6"></div>
+                  <div class="h-2 bg-slate-200 rounded-full w-4/6"></div>
+                  <div class="pt-2 flex gap-1.5">
+                    <div class="h-5 w-12 rounded bg-electric/15"></div>
+                    <div class="h-5 w-14 rounded bg-accentPurple/15"></div>
+                    <div class="h-5 w-10 rounded bg-accentCyan/20"></div>
+                  </div>
+                  <div class="pt-2 space-y-2">
+                    <div class="h-2 bg-slate-300 rounded-full w-full"></div>
+                    <div class="h-2 bg-slate-200 rounded-full w-11/12"></div>
+                    <div class="h-2 bg-slate-200 rounded-full w-3/4"></div>
+                  </div>
+                </div>
+
+                <!-- Centered Circular Loading + AI Neural Icon -->
+                <div class="absolute inset-0 flex items-center justify-center bg-white/35 backdrop-blur-[1px]">
+                  <div class="relative w-20 h-20 flex items-center justify-center">
+                    <div class="animate-pulse-ring absolute inset-0 rounded-full bg-electric/20"></div>
+                    <svg class="w-20 h-20 animate-spin text-electric" viewBox="0 0 50 50">
+                      <circle cx="25" cy="25" r="20" fill="none" stroke="#E2E8F0" stroke-width="4" />
+                      <circle cx="25" cy="25" r="20" fill="none" stroke="currentColor" stroke-width="4" stroke-dasharray="85 125" stroke-linecap="round" />
+                    </svg>
+                    <!-- Neural Network AI Icon -->
+                    <svg class="w-8 h-8 text-navy absolute" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                      <circle cx="12" cy="12" r="3" />
+                      <circle cx="5" cy="6" r="1.5" />
+                      <circle cx="19" cy="6" r="1.5" />
+                      <circle cx="5" cy="18" r="1.5" />
+                      <circle cx="19" cy="18" r="1.5" />
+                      <path stroke-linecap="round" d="M9.8 10L6.2 7.2M14.2 10l3.6-2.8M9.8 14l-3.6 2.8M14.2 14l3.6 2.8" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Overall Progress Bar & Percentage -->
+              <div class="w-full max-w-xs mt-6">
+                <div class="flex items-center justify-between text-xs font-bold text-navy mb-2">
+                  <span>Analysis Progress</span>
+                  <span id="analysis-pct-text" class="text-electric">0%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div id="analysis-progress-bar" class="h-full bg-electric rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <p id="analyzing-filename" class="text-xs text-slate-500 text-center mt-2 truncate"></p>
+              </div>
+            </div>
+
+            <!-- Right: 7 Dynamic Analysis Stages -->
+            <div class="lg:col-span-7">
+              <div id="analysis-stages-list" class="space-y-3">
+                <!-- Stages populated dynamically by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- PAGE 4 & 5: GAMIFIED RESUME SCORECARD & FINAL ACTIONS            -->
+    <!-- ================================================================ -->
+    <section id="view-results" class="hidden animate-fade-up py-10 sm:py-14">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+
+        <!-- Optional Fallback Transparency Banner (only shown if offline local engine was used) -->
+        <div id="engine-notice-banner" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-start gap-3">
+          <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <p class="text-xs sm:text-sm text-amber-900">
+            <strong>Local Analysis Engine Used:</strong> The Gemini AI cloud endpoint was unavailable in this session, so RESUMEIQ evaluated your uploaded resume text locally using our deterministic 100-point rubric parser.
+          </p>
+        </div>
+
+        <!-- Dashboard Header -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2 text-xs font-semibold text-electric uppercase tracking-wider">
+              <span>RESUMEIQ Evaluation Report</span>
+              <span>•</span>
+              <span id="result-file-label" class="text-slate-500 normal-case font-medium"></span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-bold text-navy mt-1">Your Placement Readiness Scorecard</h1>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" id="top-download-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy hover:bg-navy-light text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+              </svg>
+              Download PDF Report
+            </button>
+            <button type="button" id="top-reanalyze-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-navy border border-slate-300 text-xs sm:text-sm font-semibold transition-colors">
+              Analyze Another
+            </button>
+          </div>
+        </div>
+
+        <!-- TOP ROW: A. Overall Score Gauge + F. Placement Readiness Indicator -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- A. Overall Resume Score Card -->
+          <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200/90 shadow-card p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-8">
+            <!-- Animated Circular Score Gauge -->
+            <div class="relative w-44 h-44 shrink-0 flex items-center justify-center">
+              <svg class="w-44 h-44 -rotate-90" viewBox="0 0 160 160">
+                <circle cx="80" cy="80" r="68" fill="none" stroke="#E2E8F0" stroke-width="12" />
+                <circle id="score-gauge-arc" class="gauge-circle" cx="80" cy="80" r="68" fill="none" stroke="#4169E1" stroke-width="12" stroke-linecap="round" stroke-dasharray="427.25" stroke-dashoffset="427.25" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Resume Score</span>
+                <div class="flex items-baseline gap-0.5 mt-0.5">
+                  <span id="overall-score-number" class="font-display text-4xl font-extrabold text-navy">0</span>
+                  <span class="text-base font-bold text-slate-400">/100</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Evaluation Label & Summary -->
+            <div class="text-center sm:text-left space-y-3 flex-1">
+              <div id="overall-rating-badge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-electric/10 text-electric">
+                Evaluating...
+              </div>
+              <h2 id="overall-rating-title" class="text-xl sm:text-2xl font-bold text-navy">Calculating Score...</h2>
+              <p id="overall-score-note" class="text-sm text-slate-600 leading-relaxed">
+                Your overall score is the exact weighted sum of six core engineering resume sections evaluated against campus placement standards.
+              </p>
+              <!-- Quick mini stats -->
+              <div class="pt-2 flex flex-wrap justify-center sm:justify-start gap-3">
+                <div class="px-3 py-1.5 rounded-lg bg-surface border border-slate-200 text-xs font-medium text-navy">
+                  Detected Sections: <strong id="detected-count-stat" class="text-electric">0/10</strong>
+                </div>
+                <div class="px-3 py-1.5 rounded-lg bg-surface border border-slate-200 text-xs font-medium text-navy">
+                  Priority Actions: <strong id="actions-count-stat" class="text-accentPurple">0</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- F. Placement Readiness Indicator Card -->
+          <div class="lg:col-span-5 bg-navy text-white rounded-3xl shadow-card p-6 sm:p-8 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <span class="text-xs font-bold uppercase tracking-wider text-accentCyan">Placement Readiness</span>
+                <span id="readiness-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-white/15 text-white">Good</span>
+              </div>
+
+              <!-- 4-Step Visual Readiness Meter -->
+              <div class="grid grid-cols-4 gap-2 mb-3">
+                <div id="meter-seg-1" class="h-2.5 rounded-full bg-white/15 transition-colors"></div>
+                <div id="meter-seg-2" class="h-2.5 rounded-full bg-white/15 transition-colors"></div>
+                <div id="meter-seg-3" class="h-2.5 rounded-full bg-white/15 transition-colors"></div>
+                <div id="meter-seg-4" class="h-2.5 rounded-full bg-white/15 transition-colors"></div>
+              </div>
+              <div class="flex justify-between text-[10px] font-medium text-slate-400 mb-5">
+                <span>Needs Work</span>
+                <span>Moderate</span>
+                <span>Good</span>
+                <span>Excellent</span>
+              </div>
+
+              <p id="readiness-summary" class="text-sm text-slate-200 leading-relaxed"></p>
+            </div>
+
+            <!-- Mandatory Disclaimer -->
+            <div class="mt-5 pt-4 border-t border-white/15">
+              <p class="text-[11px] text-slate-300 leading-relaxed">
+                <strong class="text-accentCyan">Disclaimer:</strong> This is a resume quality assessment designed to help you improve for campus recruitment, not a guarantee of placement or interview selection.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- B. SECTION-WISE EVALUATION (6 Weighted Sections) -->
+        <div>
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-5">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold text-navy">Section-Wise Evaluation</h2>
+              <p class="text-sm text-slate-600">Weighted breakdown totaling 100 points across six core evaluation criteria.</p>
+            </div>
+            <span class="text-xs font-semibold text-slate-500">Formula: Sum of All 6 Section Scores = Overall Score</span>
+          </div>
+
+          <div id="section-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Dynamically populated section cards -->
+          </div>
+        </div>
+
+        <!-- C. MISSING SECTIONS DETECTOR + D. STRENGTHS -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- C. Missing Sections Detector -->
+          <div class="lg:col-span-6 bg-white rounded-3xl border border-slate-200/90 shadow-soft p-6 sm:p-7">
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="text-lg sm:text-xl font-bold text-navy">What Is Missing in Your Resume?</h2>
+              <span class="px-2.5 py-1 rounded-lg bg-surface text-xs font-semibold text-slate-600">10-Point Check</span>
+            </div>
+            <p class="text-xs text-slate-500 mb-5">Freshers are not penalized for lacking full-time work history; internships, academic projects, and workshops are valued appropriately.</p>
+
+            <div id="missing-sections-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- Dynamically populated 10 items -->
+            </div>
+          </div>
+
+          <!-- D. Resume Strengths -->
+          <div class="lg:col-span-6 bg-white rounded-3xl border border-slate-200/90 shadow-soft p-6 sm:p-7 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="text-lg sm:text-xl font-bold text-navy">Your Resume Strengths</h2>
+              <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mb-5">Verified highlights extracted directly from your uploaded resume.</p>
+
+            <ul id="strengths-list" class="space-y-3 flex-1">
+              <!-- Dynamically populated strengths -->
+            </ul>
+          </div>
+        </div>
+
+        <!-- E. AREAS TO IMPROVE (Improvement Roadmap) -->
+        <div class="bg-white rounded-3xl border border-slate-200/90 shadow-soft p-6 sm:p-8">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold text-navy">Your Improvement Roadmap</h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Prioritized by their impact on your overall campus placement score.</p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-accentPurple bg-accentPurple/10 px-3 py-1.5 rounded-full self-start sm:self-auto">
+              Actionable Recommendations
+            </span>
+          </div>
+
+          <div id="improvements-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Dynamically populated roadmap items -->
+          </div>
+        </div>
+
+        <!-- PAGE 5: FINAL ACTIONS -->
+        <div class="bg-white rounded-3xl border border-slate-200/90 shadow-card p-6 sm:p-10 text-center">
+          <h2 class="text-xl sm:text-2xl font-bold text-navy">Take the Next Step Toward Your Dream Offer</h2>
+          <p class="text-sm text-slate-600 mt-1.5 max-w-xl mx-auto">
+            Save your detailed report, use the interactive checklist while editing your resume, or test an updated version.
+          </p>
+
+          <div class="mt-7 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <!-- 1. Download Analysis Report -->
+            <button type="button" id="action-download-pdf" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-electric hover:bg-electric-dark text-white font-semibold text-sm shadow-sm transition-all">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              Download Analysis Report
+            </button>
+
+            <!-- 2. Improve My Resume (Opens Interactive Checklist Modal) -->
+            <button type="button" id="action-improve-checklist" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-accentPurple hover:bg-purple-700 text-white font-semibold text-sm shadow-sm transition-all">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+              </svg>
+              Improve My Resume
+            </button>
+
+            <!-- 3. Analyze Another Resume -->
+            <button type="button" id="action-analyze-another" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-navy border border-slate-300 font-semibold text-sm transition-all">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              Analyze Another Resume
+            </button>
+          </div>
+
+          <p class="mt-8 text-sm font-medium text-electric italic">
+            "Every great career starts with a better resume. Keep improving!"
+          </p>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== INTERACTIVE IMPROVEMENT CHECKLIST MODAL ==================== -->
+  <div id="checklist-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy/60 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col shadow-2xl overflow-hidden animate-fade-up">
+      <div class="px-6 py-5 border-b border-slate-200 flex items-center justify-between bg-surface">
+        <div>
+          <h3 class="text-lg font-bold text-navy">Prioritized Resume Improvement Checklist</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Check off items as you update your resume before your next placement drive.</p>
+        </div>
+        <button type="button" id="close-checklist-modal" aria-label="Close checklist" class="p-2 rounded-xl text-slate-500 hover:bg-slate-200 hover:text-navy transition-colors">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Checklist Progress -->
+      <div class="px-6 py-3.5 bg-white border-b border-slate-100">
+        <div class="flex items-center justify-between text-xs font-semibold text-navy mb-1.5">
+          <span>Improvement Progress</span>
+          <span id="checklist-progress-text" class="text-electric">0 of 0 completed</span>
+        </div>
+        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+          <div id="checklist-progress-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Checklist Items -->
+      <div id="checklist-items-container" class="p-6 overflow-y-auto space-y-3 flex-1">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="px-6 py-4 border-t border-slate-200 bg-surface flex items-center justify-between gap-3">
+        <span class="text-xs text-slate-500">Re-upload your revised resume to see your new score!</span>
+        <button type="button" id="checklist-done-btn" class="px-5 py-2.5 rounded-xl bg-navy hover:bg-navy-light text-white text-xs font-semibold transition-colors">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-navy text-slate-300 mt-auto border-t border-navy-light">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="text-center md:text-left">
+          <span class="font-display font-extrabold text-lg text-white">RESUME<span class="text-accentCyan">IQ</span></span>
+          <p class="text-xs text-slate-400 mt-1">Build Your Resume. Boost Your Career. • EdTech Placement Readiness Platform</p>
+        </div>
+        <div class="text-xs text-slate-400 text-center md:text-right">
+          <p>Designed for Engineering Students (CSE, ECE, EEE, Mechanical &amp; Allied Branches)</p>
+          <p class="mt-1">&copy; <span id="footer-year"></span> RESUMEIQ. All rights reserved.</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+  <script>
+    // Configure PDF.js worker
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    // ==================== APPLICATION STATE ====================
+    const appState = {
+      currentView: 'home', // 'home' | 'upload' | 'analyzing' | 'results'
+      uploadedFile: null,
+      extractedText: '',
+      analysisResult: null,
+      usedOfflineFallback: false,
+      checklistCompleted: new Set(),
+    };
+
+    // Weighted Rubric Specification (Total = 100)
+    const RUBRIC_SECTIONS = [
+      { id: 'summary', name: 'Professional Summary / Career Objective', maxScore: 10 },
+      { id: 'skills', name: 'Technical and Soft Skills', maxScore: 20 },
+      { id: 'internships', name: 'Internships / Work Experience', maxScore: 20 },
+      { id: 'projects', name: 'Academic / Technical Projects', maxScore: 25 },
+      { id: 'education', name: 'Education Details', maxScore: 15 },
+      { id: 'certifications', name: 'Certifications and Achievements', maxScore: 10 },
+    ];
+
+    const ANALYSIS_STAGES = [
+      'Reading Resume Content',
+      'Identifying Resume Sections',
+      'Evaluating Technical Skills',
+      'Reviewing Projects and Internships',
+      'Checking Education Details',
+      'Calculating Resume Score',
+      'Generating Improvement Suggestions',
+    ];
+
+    // ==================== DOM REFERENCES ====================
+    const views = {
+      home: document.getElementById('view-home'),
+      upload: document.getElementById('view-upload'),
+      analyzing: document.getElementById('view-analyzing'),
+      results: document.getElementById('view-results'),
+    };
+
+    document.getElementById('footer-year').textContent = new Date().getFullYear();
+
+    // ==================== UTILITY FUNCTIONS ====================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'bg-navy text-white border-navy-light',
+        success: 'bg-emerald-600 text-white border-emerald-700',
+        error: 'bg-red-600 text-white border-red-700',
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs sm:text-sm font-medium flex items-center justify-between gap-3 animate-fade-up ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 320);
+      }, 3600);
+    }
+
+    function escapeHtml(str) {
+      if (typeof str !== 'string') return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatFileSize(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
+
+    function switchView(viewName, scrollTargetId = null) {
+      Object.keys(views).forEach((key) => {
+        views[key].classList.toggle('hidden', key !== viewName);
+      });
+      appState.currentView = viewName;
+
+      // Close mobile menu if open
+      document.getElementById('mobile-menu').classList.add('hidden');
+      document.getElementById('menu-icon-open').classList.remove('hidden');
+      document.getElementById('menu-icon-close').classList.add('hidden');
+
+      if (scrollTargetId) {
+        setTimeout(() => {
+          const el = document.getElementById(scrollTargetId);
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }, 60);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    // ==================== NAVIGATION EVENT LISTENERS ====================
+    document.getElementById('nav-logo').addEventListener('click', () => switchView('home'));
+    document.getElementById('nav-analyze-btn').addEventListener('click', () => switchView('upload'));
+    document.getElementById('mobile-analyze-btn').addEventListener('click', () => switchView('upload'));
+    document.getElementById('hero-analyze-btn').addEventListener('click', () => switchView('upload'));
+    document.getElementById('how-cta-btn').addEventListener('click', () => switchView('upload'));
+    document.getElementById('upload-back-btn').addEventListener('click', () => switchView('home'));
+    document.getElementById('hero-how-btn').addEventListener('click', () => switchView('home', 'section-how-it-works'));
+
+    document.querySelectorAll('[data-nav]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-nav');
+        if (target === 'home') switchView('home');
+        if (target === 'features') switchView('home', 'section-features');
+        if (target === 'how-it-works') switchView('home', 'section-how-it-works');
+      });
+    });
+
+    document.getElementById('mobile-menu-toggle').addEventListener('click', () => {
+      const menu = document.getElementById('mobile-menu');
+      const isHidden = menu.classList.toggle('hidden');
+      document.getElementById('menu-icon-open').classList.toggle('hidden', !isHidden);
+      document.getElementById('menu-icon-close').classList.toggle('hidden', isHidden);
+    });
+
+    // ==================== FILE UPLOAD & TEXT EXTRACTION ====================
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('resume-file-input');
+    const browseBtn = document.getElementById('browse-files-btn');
+    const errorBox = document.getElementById('upload-error-box');
+    const errorText = document.getElementById('upload-error-text');
+    const previewCard = document.getElementById('file-preview-card');
+    const startAnalysisBtn = document.getElementById('start-analysis-btn');
+
+    function showUploadError(msg) {
+      errorText.textContent = msg;
+      errorBox.classList.remove('hidden');
+      previewCard.classList.add('hidden');
+      startAnalysisBtn.disabled = true;
+      appState.uploadedFile = null;
+      appState.extractedText = '';
+    }
+
+    function clearUploadState() {
+      errorBox.classList.add('hidden');
+      previewCard.classList.add('hidden');
+      startAnalysisBtn.disabled = true;
+      fileInput.value = '';
+      appState.uploadedFile = null;
+      appState.extractedText = '';
+    }
+
+    browseBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      fileInput.click();
+    });
+    dropZone.addEventListener('click', () => fileInput.click());
+
+    ['dragenter', 'dragover'].forEach((evt) => {
+      dropZone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.add('border-electric', 'bg-electric/5');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach((evt) => {
+      dropZone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.remove('border-electric', 'bg-electric/5');
+      });
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      const files = e.dataTransfer?.files;
+      if (files && files.length > 0) {
+        handleSelectedFile(files[0]);
+      }
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files.length > 0) {
+        handleSelectedFile(e.target.files[0]);
+      }
+    });
+
+    document.getElementById('remove-file-btn').addEventListener('click', clearUploadState);
+    document.getElementById('replace-file-btn').addEventListener('click', () => fileInput.click());
+
+    async function handleSelectedFile(file) {
+      errorBox.classList.add('hidden');
+      startAnalysisBtn.disabled = true;
+
+      const fileName = file.name || '';
+      const ext = fileName.split('.').pop().toLowerCase();
+      const maxBytes = 5 * 1024 * 1024; // 5 MB
+
+      // Validate file type
+      if (ext !== 'pdf' && ext !== 'docx') {
+        showUploadError(`Unsupported file format (".${ext || 'unknown'}"). Please upload a valid PDF or DOCX resume.`);
+        return;
+      }
+
+      // Validate file size
+      if (file.size === 0) {
+        showUploadError('The selected file appears to be empty. Please upload a valid resume.');
+        return;
+      }
+      if (file.size > maxBytes) {
+        showUploadError(`File is too large (${formatFileSize(file.size)}). Maximum allowed size is 5 MB.`);
+        return;
+      }
+
+      // Display preview card with progress
+      previewCard.classList.remove('hidden');
+      document.getElementById('file-type-badge').textContent = ext.toUpperCase();
+      document.getElementById('file-type-badge').className =
+        ext === 'pdf'
+          ? 'w-12 h-12 rounded-xl bg-electric text-white font-bold text-xs flex items-center justify-center shrink-0 uppercase'
+          : 'w-12 h-12 rounded-xl bg-accentPurple text-white font-bold text-xs flex items-center justify-center shrink-0 uppercase';
+      document.getElementById('uploaded-file-name').textContent = fileName;
+      document.getElementById('uploaded-file-size').textContent = formatFileSize(file.size);
+      document.getElementById('uploaded-file-status').textContent = 'Reading document...';
+      document.getElementById('uploaded-file-status').className = 'text-electric font-medium';
+
+      const progressBar = document.getElementById('upload-progress-bar');
+      const progressPct = document.getElementById('upload-progress-pct');
+      const progressLabel = document.getElementById('upload-progress-label');
+
+      const setProgress = (pct, label) => {
+        progressBar.style.width = `${pct}%`;
+        progressPct.textContent = `${pct}%`;
+        if (label) progressLabel.textContent = label;
+      };
+
+      setProgress(20, 'Reading file buffer...');
+
+      try {
+        let text = '';
+        if (ext === 'pdf') {
+          text = await extractTextFromPDF(file, (p) => setProgress(20 + Math.round(p * 70), 'Extracting PDF text...'));
+        } else {
+          setProgress(55, 'Extracting DOCX text...');
+          text = await extractTextFromDOCX(file);
+        }
+
+        const cleaned = text.replace(/\s+/g, ' ').trim();
+        if (cleaned.length < 40) {
+          showUploadError(
+            'Could not extract enough readable text from this file. If your PDF is a scanned image, please export a text-based PDF or DOCX resume and try again.'
+          );
+          return;
+        }
+
+        setProgress(100, 'Resume content extracted successfully');
+        document.getElementById('uploaded-file-status').textContent = 'Ready for AI Analysis';
+        document.getElementById('uploaded-file-status').className = 'text-emerald-600 font-medium';
+
+        appState.uploadedFile = file;
+        appState.extractedText = text.trim();
+        startAnalysisBtn.disabled = false;
+        showToast('Resume uploaded and parsed successfully!', 'success');
+      } catch (err) {
+        console.error('File extraction error:', err);
+        showUploadError('An error occurred while reading your resume file. Please ensure it is not password-protected or corrupted.');
+      }
+    }
+
+    async function extractTextFromPDF(file, onProgress) {
+      if (!window.pdfjsLib) throw new Error('PDF.js library failed to load.');
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let fullText = '';
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        const pageText = content.items.map((item) => item.str).join(' ');
+        fullText += pageText + '\n';
+        if (onProgress) onProgress(i / pdf.numPages);
+      }
+      return fullText;
+    }
+
+    async function extractTextFromDOCX(file) {
+      if (!window.mammoth) throw new Error('Mammoth.js library failed to load.');
+      const arrayBuffer = await file.arrayBuffer();
+      const result = await mammoth.extractRawText({ arrayBuffer });
+      return result.value || '';
+    }
+
+    // ==================== GEMINI AI RESUME EVALUATION ENGINE ====================
+    async function callGeminiEvaluation(resumeText) {
+      const apiKey = ""; // Provided automatically by runtime environment
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const systemPrompt = `You are RESUMEIQ, an expert Engineering Campus Placement Evaluator and Professional Resume Reviewer specializing in undergraduate engineering resumes (CSE, ECE, EEE, Mechanical, etc.).
+Evaluate the provided resume text strictly and honestly using this exact 100-point weighted rubric:
+1. id: "summary", name: "Professional Summary / Career Objective", maxScore: 10
+   Criteria: Presence of summary/objective, clarity, relevance, technical/career focus.
+2. id: "skills", name: "Technical and Soft Skills", maxScore: 20
+   Criteria: Relevant technical skills, organization/categorization, soft skills, specificity.
+3. id: "internships", name: "Internships / Work Experience", maxScore: 20
+   Criteria: Organization, role, responsibilities, technical exposure, achievements. IMPORTANT: Do NOT penalize students merely for being freshers—award fair credit for internships, industrial training, workshops, or practical lab/club experience.
+4. id: "projects", name: "Academic / Technical Projects", maxScore: 25
+   Criteria: Project title & objective, technologies/tools used, implementation details, individual contribution, measurable results/outcomes.
+5. id: "education", name: "Education Details", maxScore: 15
+   Criteria: Degree & specialization, college/university, graduation year, CGPA/percentage if provided.
+6. id: "certifications", name: "Certifications and Achievements", maxScore: 10
+   Criteria: Relevant certifications, technical workshops, academic achievements, hackathons/competitions/extracurriculars.
+
+CRITICAL RULES:
+- Base EVERY score, strength, missing section, and recommendation strictly on the actual provided resume text. NEVER invent skills, projects, or details not in the resume.
+- Do not award full marks merely because a heading exists; evaluate quality, completeness, clarity, and relevance.
+- Distinguish between missing sections and weak content, and explicitly explain why marks were deducted in each section's explanation.
+- Ensure every section score is an integer between 0 and its maxScore.
+- Check all 10 items for missingSections: "Professional Summary", "Technical Skills", "Soft Skills", "Internship Experience", "Academic Projects", "Education Details", "Certifications", "Achievements", "Contact Information", "LinkedIn / GitHub Profile".
+- Provide 3 to 5 genuine strengths supported by the resume.
+- Provide 4 to 7 prioritized, actionable improvement recommendations ordered from highest to lowest impact.`;
+
+      const truncatedText = resumeText.slice(0, 18000);
+
+      const payload = {
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents: [
+          {
+            role: 'user',
+            parts: [{ text: `Analyze the following engineering student resume and return the structured JSON evaluation:\n\n--- RESUME START ---\n${truncatedText}\n--- RESUME END ---` }],
+          },
+        ],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              sections: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    id: { type: 'STRING' },
+                    name: { type: 'STRING' },
+                    score: { type: 'INTEGER' },
+                    maxScore: { type: 'INTEGER' },
+                    status: { type: 'STRING' },
+                    explanation: { type: 'STRING' },
+                    suggestions: { type: 'STRING' },
+                  },
+                  required: ['id', 'name', 'score', 'maxScore', 'status', 'explanation', 'suggestions'],
+                },
+              },
+              missingSections: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    name: { type: 'STRING' },
+                    present: { type: 'BOOLEAN' },
+                    note: { type: 'STRING' },
+                  },
+                  required: ['name', 'present', 'note'],
+                },
+              },
+              strengths: {
+                type: 'ARRAY',
+                items: { type: 'STRING' },
+              },
+              improvements: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    title: { type: 'STRING' },
+                    description: { type: 'STRING' },
+                    priority: { type: 'STRING' },
+                    impactPoints: { type: 'STRING' },
+                  },
+                  required: ['title', 'description', 'priority', 'impactPoints'],
+                },
+              },
+              placementReadiness: {
+                type: 'OBJECT',
+                properties: {
+                  level: { type: 'STRING' },
+                  summary: { type: 'STRING' },
+                },
+                required: ['level', 'summary'],
+              },
+            },
+            required: ['sections', 'missingSections', 'strengths', 'improvements', 'placementReadiness'],
+          },
+        },
+      };
+
+      // Exponential backoff (1s, 2s, 4s)
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt <= delays.length; attempt++) {
+        try {
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          if (!response.ok) {
+            if (attempt < delays.length && (response.status === 429 || response.status >= 500)) {
+              await new Promise((r) => setTimeout(r, delays[attempt]));
+              continue;
+            }
+            throw new Error(`API HTTP ${response.status}`);
+          }
+          const data = await response.json();
+          const rawJson = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!rawJson) throw new Error('Empty AI response');
+          return normalizeEvaluationResult(JSON.parse(rawJson));
+        } catch (err) {
+          if (attempt < delays.length) {
+            await new Promise((r) => setTimeout(r, delays[attempt]));
+          } else {
+            throw err;
+          }
+        }
+      }
+    }
+
+    // ==================== DETERMINISTIC LOCAL FALLBACK EVALUATOR ====================
+    // Runs ONLY if the cloud Gemini API is unreachable; evaluates actual extracted text honestly.
+    function evaluateResumeLocally(text) {
+      const lower = text.toLowerCase();
+      const words = text.split(/\s+/).filter(Boolean);
+
+      const hasSummary = /\b(summary|career objective|objective|profile|about me)\b/i.test(text);
+      const hasSkillsHeading = /\b(skills|technical skills|technologies|core competencies)\b/i.test(text);
+      const techKeywords = ['python','java','c++','javascript','react','node','sql','html','css','matlab','verilog','vhdl','embedded','arduino','stm32','autocad','solidworks','ansys','git','linux','aws','docker','machine learning','tensorflow','iot','pcb','plc','scada','dsa','typescript','mongodb','flask','django'];
+      const foundTech = techKeywords.filter((kw) => lower.includes(kw));
+      const softKeywords = ['communication','leadership','teamwork','problem solving','problem-solving','time management','adaptability','collaboration','analytical','presentation'];
+      const foundSoft = softKeywords.filter((kw) => lower.includes(kw));
+
+      const hasInternship = /\b(internship|intern|work experience|experience|industrial training|trainee|apprentice)\b/i.test(text);
+      const hasProjects = /\b(projects|academic projects|personal projects|mini project|capstone|final year project)\b/i.test(text);
+      const hasMetrics = /(\d+%|\d+\+|\bimproved\b|\breduced\b|\bincreased\b|\bdesigned\b|\bdeveloped\b|\bimplemented\b|\bbuilt\b)/i.test(text);
+      const hasEducation = /\b(education|b\.tech|b\.e\.|bachelor|university|college|institute|cgpa|gpa|percentage|10th|12th|hsc|sslc)\b/i.test(text);
+      const hasCgpa = /\b(cgpa|gpa|percentage|%|\/10)\b/i.test(text);
+      const hasGradYear = /\b(202[0-9]|201[5-9]|2030)\b/.test(text);
+      const hasCerts = /\b(certifications|certificates|certified|coursera|udemy|nptel|aws certified|cisco|workshop)\b/i.test(text);
+      const hasAchievements = /\b(achievements|awards|honors|hackathon|winner|rank|scholarship|merit|extracurricular)\b/i.test(text);
+      const hasContact = /([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})|(\+?\d[\d\s-]{8,14}\d)/.test(text);
+      const hasLinks = /(linkedin\.com|github\.com|gitlab\.com|portfolio)/i.test(text);
+
+      // Compute section scores strictly within weights
+      const summaryScore = hasSummary ? (words.length > 150 ? 7 : 5) : 2;
+      const skillsScore = Math.min(20, (hasSkillsHeading ? 4 : 0) + Math.min(12, foundTech.length * 2) + Math.min(4, foundSoft.length * 2));
+      const internshipScore = hasInternship ? (hasMetrics ? 15 : 11) : (hasCerts ? 8 : 5);
+      const projectScore = hasProjects ? (hasMetrics ? 19 : 14) : 4;
+      const eduScore = (hasEducation ? 8 : 0) + (hasCgpa ? 4 : 0) + (hasGradYear ? 3 : 0);
+      const certScore = (hasCerts ? 5 : 0) + (hasAchievements ? 4 : 0);
+
+      const sections = [
+        {
+          id: 'summary',
+          name: 'Professional Summary / Career Objective',
+          score: summaryScore,
+          maxScore: 10,
+          status: getStatusLabel(summaryScore, 10),
+          explanation: hasSummary
+            ? 'A summary or objective section was detected. Tailoring it more specifically to your target engineering role and core strengths would earn higher marks.'
+            : 'No dedicated Professional Summary or Career Objective section was detected at the top of your resume.',
+          suggestions: 'Write a concise 2–3 line summary highlighting your engineering branch, top technical skills, and target placement role.',
+        },
+        {
+          id: 'skills',
+          name: 'Technical and Soft Skills',
+          score: skillsScore,
+          maxScore: 20,
+          status: getStatusLabel(skillsScore, 20),
+          explanation: `Detected ${foundTech.length} recognized technical skill keyword(s) and ${foundSoft.length} soft skill(s). Marks were deducted where skills lacked clear categorization or breadth.`,
+          suggestions: 'Group skills into clear categories (e.g., Programming Languages, Core Engineering Tools, Frameworks, and Soft Skills).',
+        },
+        {
+          id: 'internships',
+          name: 'Internships / Work Experience',
+          score: internshipScore,
+          maxScore: 20,
+          status: getStatusLabel(internshipScore, 20),
+          explanation: hasInternship
+            ? 'Internship or industrial training experience was identified. Adding clearer action verbs and measurable deliverables will strengthen this section.'
+            : 'No formal internship section was detected. As a fresher, you can earn strong credit by documenting industrial training, technical workshops, or lab assistantships.',
+          suggestions: 'Detail your role, organization, tools used, and 2–3 bullet points showing concrete contributions or technical exposure.',
+        },
+        {
+          id: 'projects',
+          name: 'Academic / Technical Projects',
+          score: projectScore,
+          maxScore: 25,
+          status: getStatusLabel(projectScore, 25),
+          explanation: hasProjects
+            ? 'Academic or technical projects are included. Additional marks require explicit technology stacks, your individual role, and quantifiable outcomes.'
+            : 'A dedicated Projects section was not clearly detected. Projects carry the highest weight (25%) for engineering freshers.',
+          suggestions: 'Include 2–3 strong projects with Title, Tech Stack, Architecture/Implementation details, your specific contribution, and measurable results.',
+        },
+        {
+          id: 'education',
+          name: 'Education Details',
+          score: eduScore,
+          maxScore: 15,
+          status: getStatusLabel(eduScore, 15),
+          explanation: hasEducation
+            ? `Education details found${hasCgpa ? ' with academic score/CGPA' : ' (missing CGPA/percentage)'}${hasGradYear ? ' and timeline' : ' (missing graduation year)'}.`
+            : 'Education details could not be clearly parsed. Ensure degree, branch, institution, and graduation year are prominently listed.',
+          suggestions: 'List your degree, engineering specialization, college name, expected graduation year, and CGPA/percentage in reverse chronological order.',
+        },
+        {
+          id: 'certifications',
+          name: 'Certifications and Achievements',
+          score: certScore,
+          maxScore: 10,
+          status: getStatusLabel(certScore, 10),
+          explanation:
+            hasCerts || hasAchievements
+              ? 'Relevant certifications or achievements were detected. Adding issuing organizations and dates improves credibility.'
+              : 'No certifications, technical workshops, or competition achievements were detected.',
+          suggestions: 'Add verified technical certifications (NPTEL, Coursera, AWS, etc.), hackathons, or academic honors.',
+        },
+      ];
+
+      const missingSections = [
+        { name: 'Professional Summary', present: hasSummary, note: hasSummary ? 'Detected in resume' : 'Missing summary/objective' },
+        { name: 'Technical Skills', present: foundTech.length > 0 || hasSkillsHeading, note: foundTech.length > 0 ? `${foundTech.length} technical keywords found` : 'Not clearly listed' },
+        { name: 'Soft Skills', present: foundSoft.length > 0, note: foundSoft.length > 0 ? 'Soft skills mentioned' : 'Consider adding 2–3 relevant soft skills' },
+        { name: 'Internship Experience', present: hasInternship, note: hasInternship ? 'Experience/training found' : 'Add internships or practical training' },
+        { name: 'Academic Projects', present: hasProjects, note: hasProjects ? 'Projects section detected' : 'High-impact section missing' },
+        { name: 'Education Details', present: hasEducation, note: hasEducation ? 'Academic background detected' : 'Add degree & institution details' },
+        { name: 'Certifications', present: hasCerts, note: hasCerts ? 'Certifications detected' : 'Add relevant technical certificates' },
+        { name: 'Achievements', present: hasAchievements, note: hasAchievements ? 'Awards/achievements found' : 'Include hackathons or academic honors' },
+        { name: 'Contact Information', present: hasContact, note: hasContact ? 'Email or phone detected' : 'Add professional email & phone' },
+        { name: 'LinkedIn / GitHub Profile', present: hasLinks, note: hasLinks ? 'Profile link detected' : 'Add LinkedIn and GitHub URLs' },
+      ];
+
+      const strengths = [];
+      if (hasEducation) strengths.push('Clear academic and educational foundation presented for campus eligibility.');
+      if (foundTech.length >= 3) strengths.push(`Relevant technical skill set detected (${foundTech.slice(0, 5).join(', ')}).`);
+      if (hasProjects) strengths.push('Includes academic or technical project experience relevant to engineering roles.');
+      if (hasInternship) strengths.push('Demonstrates practical industry or internship exposure.');
+      if (hasCerts || hasAchievements) strengths.push('Backed by certifications, workshops, or competitive achievements.');
+      if (strengths.length < 3) strengths.push('Clean text-extractable document format suitable for Applicant Tracking Systems (ATS).');
+
+      const improvements = [];
+      if (!hasProjects || projectScore < 20) {
+        improvements.push({
+          title: 'Strengthen Academic & Technical Projects',
+          description: 'Use the STAR/XYZ format for each project: state the problem, tools used, your individual contribution, and a measurable outcome.',
+          priority: 'High',
+          impactPoints: '+6 to +10 pts',
+        });
+      }
+      if (!hasSummary) {
+        improvements.push({
+          title: 'Add a Targeted Professional Summary',
+          description: 'Include a 2–3 line summary at the top aligning your engineering specialization and skills with campus placement roles.',
+          priority: 'High',
+          impactPoints: '+5 to +8 pts',
+        });
+      }
+      if (skillsScore < 16) {
+        improvements.push({
+          title: 'Categorize Technical & Soft Skills',
+          description: 'Organize skills into clear groups (Languages, Core Tools, Databases, Soft Skills) so recruiters can scan them in seconds.',
+          priority: 'High',
+          impactPoints: '+4 to +7 pts',
+        });
+      }
+      if (!hasLinks) {
+        improvements.push({
+          title: 'Add LinkedIn & GitHub Profile Links',
+          description: 'Include clickable links to your GitHub repositories and LinkedIn profile in the header to showcase real code and projects.',
+          priority: 'Medium',
+          impactPoints: '+3 to +5 pts',
+        });
+      }
+      if (!hasCerts) {
+        improvements.push({
+          title: 'Include Relevant Certifications & Workshops',
+          description: 'List recognized engineering certifications (NPTEL, Coursera, Cisco, AWS) or technical workshops with completion dates.',
+          priority: 'Medium',
+          impactPoints: '+3 to +5 pts',
+        });
+      }
+      improvements.push({
+        title: 'Use Action Verbs & Quantifiable Metrics',
+        description: 'Begin bullet points with strong verbs (Designed, Automated, Optimized) and add numbers where possible (accuracy %, latency, users).',
+        priority: 'Low',
+        impactPoints: '+2 to +4 pts',
+      });
+
+      const total = sections.reduce((sum, s) => sum + s.score, 0);
+      const readinessLevel = total >= 85 ? 'Excellent' : total >= 70 ? 'Good' : total >= 55 ? 'Moderate' : 'Needs Improvement';
+
+      return normalizeEvaluationResult({
+        sections,
+        missingSections,
+        strengths: strengths.slice(0, 5),
+        improvements,
+        placementReadiness: {
+          level: readinessLevel,
+          summary:
+            total >= 75
+              ? 'Your resume covers key engineering placement criteria well. Polishing project metrics and formatting will make it even stronger.'
+              : 'Your resume has a solid starting point, but strengthening project details, skill categorization, and missing sections will significantly boost recruiter callbacks.',
+        },
+      });
+    }
+
+    function getStatusLabel(score, maxScore) {
+      const ratio = maxScore > 0 ? score / maxScore : 0;
+      if (ratio >= 0.85) return 'Excellent';
+      if (ratio >= 0.7) return 'Good';
+      if (ratio >= 0.5) return 'Average';
+      return 'Needs Improvement';
+    }
+
+    // Guarantees mathematical consistency and strict adherence to section weights
+    function normalizeEvaluationResult(raw) {
+      const normalizedSections = RUBRIC_SECTIONS.map((rubric) => {
+        const match = (raw.sections || []).find(
+          (s) => s.id === rubric.id || (s.name && s.name.toLowerCase().includes(rubric.name.split(' ')[0].toLowerCase()))
+        );
+        const clampedScore = match ? Math.max(0, Math.min(rubric.maxScore, Math.round(Number(match.score) || 0))) : 0;
+        return {
+          id: rubric.id,
+          name: rubric.name,
+          score: clampedScore,
+          maxScore: rubric.maxScore,
+          status: getStatusLabel(clampedScore, rubric.maxScore),
+          explanation: match?.explanation || 'Evaluated based on the extracted resume content.',
+          suggestions: match?.suggestions || 'Add more specific, measurable details to strengthen this section.',
+        };
+      });
+
+      const overallScore = normalizedSections.reduce((sum, sec) => sum + sec.score, 0);
+
+      let ratingLabel = 'Weak – Needs Significant Improvement';
+      if (overallScore >= 90) ratingLabel = 'Excellent – Placement Ready';
+      else if (overallScore >= 75) ratingLabel = 'Good – Minor Improvements Needed';
+      else if (overallScore >= 60) ratingLabel = 'Average – Needs Improvement';
+      else if (overallScore >= 40) ratingLabel = 'Below Average – Major Improvements Required';
+
+      const defaultMissingNames = [
+        'Professional Summary',
+        'Technical Skills',
+        'Soft Skills',
+        'Internship Experience',
+        'Academic Projects',
+        'Education Details',
+        'Certifications',
+        'Achievements',
+        'Contact Information',
+        'LinkedIn / GitHub Profile',
+      ];
+
+      const normalizedMissing = defaultMissingNames.map((name) => {
+        const match = (raw.missingSections || []).find((m) => m.name && m.name.toLowerCase().includes(name.toLowerCase().split(' ')[0]));
+        return {
+          name,
+          present: match ? Boolean(match.present) : false,
+          note: match?.note || (match?.present ? 'Detected' : 'Not clearly detected'),
+        };
+      });
+
+      const validLevels = ['Excellent', 'Good', 'Moderate', 'Needs Improvement'];
+      let rLevel = raw.placementReadiness?.level;
+      if (!validLevels.includes(rLevel)) {
+        rLevel = overallScore >= 85 ? 'Excellent' : overallScore >= 70 ? 'Good' : overallScore >= 55 ? 'Moderate' : 'Needs Improvement';
+      }
+
+      return {
+        overallScore,
+        ratingLabel,
+        sections: normalizedSections,
+        missingSections: normalizedMissing,
+        strengths: (raw.strengths && raw.strengths.length > 0 ? raw.strengths : ['Resume content successfully parsed and structured for evaluation.']).slice(0, 5),
+        improvements: (raw.improvements && raw.improvements.length > 0 ? raw.improvements : []).slice(0, 8),
+        placementReadiness: {
+          level: rLevel,
+          summary:
+            raw.placementReadiness?.summary ||
+            'Your resume has been evaluated against campus engineering placement standards. Focus on the highest-priority roadmap items to increase your score.',
+        },
+      };
+    }
+
+    // ==================== ANALYSIS ORCHESTRATION & STAGE ANIMATION ====================
+    function renderAnalysisStages(statuses) {
+      const container = document.getElementById('analysis-stages-list');
+      container.innerHTML = ANALYSIS_STAGES.map((stage, idx) => {
+        const st = statuses[idx]; // 'pending' | 'analyzing' | 'completed'
+        let badgeHtml = '';
+        let rowStyle = 'bg-surface border-slate-200/70 text-slate-500';
+
+        if (st === 'completed') {
+          rowStyle = 'bg-emerald-50/70 border-emerald-200 text-navy';
+          badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            Completed
+          </span>`;
+        } else if (st === 'analyzing') {
+          rowStyle = 'bg-electric/5 border-electric/40 text-navy shadow-sm';
+          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-electric text-white text-[11px] font-bold">
+            <span class="w-2 h-2 rounded-full bg-accentCyan animate-ping"></span>
+            Analyzing
+          </span>`;
+        } else {
+          badgeHtml = `<span class="px-2.5 py-1 rounded-full bg-slate-200/80 text-slate-500 text-[11px] font-semibold">Pending</span>`;
+        }
+
+        return `
+          <div class="flex items-center justify-between px-4 py-3 rounded-xl border transition-all duration-300 ${rowStyle}">
+            <div class="flex items-center gap-3">
+              <span class="w-6 h-6 rounded-lg text-xs font-bold flex items-center justify-center ${
+                st === 'completed' ? 'bg-emerald-500 text-white' : st === 'analyzing' ? 'bg-electric text-white' : 'bg-slate-200 text-slate-500'
+              }">${idx + 1}</span>
+              <span class="text-xs sm:text-sm font-semibold">${stage}</span>
+            </div>
+            ${badgeHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    startAnalysisBtn.addEventListener('click', async () => {
+      if (!appState.uploadedFile || !appState.extractedText) {
+        showUploadError('Please upload a valid PDF or DOCX resume before starting the analysis.');
+        return;
+      }
+
+      switchView('analyzing');
+      document.getElementById('analyzing-filename').textContent = appState.uploadedFile.name;
+
+      const stageStatuses = ANALYSIS_STAGES.map(() => 'pending');
+      const progressBar = document.getElementById('analysis-progress-bar');
+      const pctText = document.getElementById('analysis-pct-text');
+
+      const updateProgress = (pct) => {
+        progressBar.style.width = `${pct}%`;
+        pctText.textContent = `${pct}%`;
+      };
+
+      stageStatuses[0] = 'analyzing';
+      renderAnalysisStages(stageStatuses);
+      updateProgress(8);
+
+      // Launch real AI evaluation in parallel with visual stage progression
+      appState.usedOfflineFallback = false;
+      const aiPromise = callGeminiEvaluation(appState.extractedText).catch(() => {
+        appState.usedOfflineFallback = true;
+        return evaluateResumeLocally(appState.extractedText);
+      });
+
+      // Step through stages 1 to 5 smoothly while AI works
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const stagePcts = [15, 28, 44, 60, 74];
+      for (let i = 0; i < 5; i++) {
+        await wait(480);
+        stageStatuses[i] = 'completed';
+        stageStatuses[i + 1] = 'analyzing';
+        renderAnalysisStages(stageStatuses);
+        updateProgress(stagePcts[i]);
+      }
+
+      // Wait for actual evaluation to finish before completing stages 6 & 7
+      const evaluation = await aiPromise;
+      appState.analysisResult = evaluation;
+      appState.checklistCompleted = new Set();
+
+      stageStatuses[5] = 'completed';
+      stageStatuses[6] = 'analyzing';
+      renderAnalysisStages(stageStatuses);
+      updateProgress(90);
+
+      await wait(450);
+      stageStatuses[6] = 'completed';
+      renderAnalysisStages(stageStatuses);
+      updateProgress(100);
+
+      await wait(350);
+      renderResultsDashboard(evaluation);
+      switchView('results');
+    });
+
+    // ==================== RENDER RESULTS SCORECARD ====================
+    function renderResultsDashboard(data) {
+      // Offline notice banner
+      document.getElementById('engine-notice-banner').classList.toggle('hidden', !appState.usedOfflineFallback);
+      document.getElementById('result-file-label').textContent = appState.uploadedFile ? appState.uploadedFile.name : '';
+
+      // A. Overall Score Gauge Animation
+      const arc = document.getElementById('score-gauge-arc');
+      const circumference = 2 * Math.PI * 68; // ~427.25
+      const targetOffset = circumference - (data.overallScore / 100) * circumference;
+
+      // Color code arc based on score
+      const arcColor =
+        data.overallScore >= 85 ? '#10B981' : data.overallScore >= 70 ? '#4169E1' : data.overallScore >= 55 ? '#F59E0B' : '#EF4444';
+      arc.setAttribute('stroke', arcColor);
+      arc.style.strokeDashoffset = circumference;
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          arc.style.strokeDashoffset = targetOffset;
+        }, 80);
+      });
+
+      // Count-up animation for score number
+      const scoreNumEl = document.getElementById('overall-score-number');
+      let currentVal = 0;
+      const stepTime = 18;
+      const steps = Math.max(1, Math.round(900 / stepTime));
+      const increment = data.overallScore / steps;
+      const counter = setInterval(() => {
+        currentVal += increment;
+        if (currentVal >= data.overallScore) {
+          scoreNumEl.textContent = data.overallScore;
+          clearInterval(counter);
+        } else {
+          scoreNumEl.textContent = Math.round(currentVal);
+        }
+      }, stepTime);
+
+      // Rating badge & title
+      const badgeEl = document.getElementById('overall-rating-badge');
+      const titleEl = document.getElementById('overall-rating-title');
+      const [shortLabel] = data.ratingLabel.split('–');
+      badgeEl.textContent = shortLabel.trim() + ' Rating';
+      titleEl.textContent = data.ratingLabel;
+
+      const badgeStyles =
+        data.overallScore >= 75
+          ? 'bg-emerald-50 text-emerald-700'
+          : data.overallScore >= 60
+          ? 'bg-amber-50 text-amber-700'
+          : 'bg-red-50 text-red-700';
+      badgeEl.className = `inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold ${badgeStyles}`;
+
+      const detectedCount = data.missingSections.filter((m) => m.present).length;
+      document.getElementById('detected-count-stat').textContent = `${detectedCount}/10`;
+      document.getElementById('actions-count-stat').textContent = `${data.improvements.length}`;
+
+      // F. Placement Readiness Meter
+      const level = data.placementReadiness.level;
+      document.getElementById('readiness-pill').textContent = level;
+      document.getElementById('readiness-summary').textContent = data.placementReadiness.summary;
+
+      const levelMap = { 'Needs Improvement': 1, Moderate: 2, Good: 3, Excellent: 4 };
+      const activeSegs = levelMap[level] || 2;
+      const segColors = ['bg-red-400', 'bg-amber-400', 'bg-accentCyan', 'bg-emerald-400'];
+      for (let i = 1; i <= 4; i++) {
+        const seg = document.getElementById(`meter-seg-${i}`);
+        seg.className = `h-2.5 rounded-full transition-colors ${i <= activeSegs ? segColors[activeSegs - 1] : 'bg-white/15'}`;
+      }
+
+      // B. Section-Wise Evaluation Cards
+      const sectionGrid = document.getElementById('section-cards-grid');
+      sectionGrid.innerHTML = data.sections
+        .map((sec) => {
+          const pct = Math.round((sec.score / sec.maxScore) * 100);
+          let statusClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+          let barColor = 'bg-emerald-500';
+          if (sec.status === 'Good') {
+            statusClass = 'bg-blue-50 text-electric border-blue-200';
+            barColor = 'bg-electric';
+          } else if (sec.status === 'Average') {
+            statusClass = 'bg-amber-50 text-amber-700 border-amber-200';
+            barColor = 'bg-amber-500';
+          } else if (sec.status === 'Needs Improvement') {
+            statusClass = 'bg-red-50 text-red-700 border-red-200';
+            barColor = 'bg-red-500';
+          }
+
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-soft p-5 flex flex-col justify-between hover:shadow-card transition-shadow">
+              <div>
+                <div class="flex items-start justify-between gap-2 mb-3">
+                  <h3 class="text-sm font-bold text-navy leading-snug">${escapeHtml(sec.name)}</h3>
+                  <span class="shrink-0 font-display font-bold text-sm text-navy bg-surface px-2.5 py-1 rounded-lg border border-slate-200">
+                    ${sec.score}<span class="text-slate-400 text-xs">/${sec.maxScore}</span>
+                  </span>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-3">
+                  <div class="h-full rounded-full ${barColor} transition-all duration-700" style="width: ${pct}%"></div>
+                </div>
+
+                <div class="mb-3">
+                  <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${statusClass}">
+                    ${escapeHtml(sec.status)}
+                  </span>
+                </div>
+
+                <p class="text-xs text-slate-600 leading-relaxed mb-3">${escapeHtml(sec.explanation)}</p>
+              </div>
+
+              <div class="pt-3 border-t border-slate-100">
+                <p class="text-[11px] font-semibold text-navy mb-0.5">How to improve:</p>
+                <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(sec.suggestions)}</p>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      // C. Missing Sections Detector
+      const missingGrid = document.getElementById('missing-sections-grid');
+      missingGrid.innerHTML = data.missingSections
+        .map((item) => {
+          const isPresent = item.present;
+          return `
+            <div class="flex items-start gap-2.5 p-3 rounded-xl border ${
+              isPresent ? 'bg-emerald-50/50 border-emerald-200/80' : 'bg-amber-50/60 border-amber-200/90'
+            }">
+              <div class="shrink-0 mt-0.5">
+                ${
+                  isPresent
+                    ? `<svg class="w-4 h-4 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>`
+                    : `<svg class="w-4 h-4 text-amber-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>`
+                }
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-navy">${escapeHtml(item.name)}</p>
+                <p class="text-[11px] text-slate-600 truncate" title="${escapeHtml(item.note)}">${escapeHtml(item.note)}</p>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      // D. Resume Strengths
+      const strengthsList = document.getElementById('strengths-list');
+      strengthsList.innerHTML = data.strengths
+        .map(
+          (str) => `
+          <li class="flex items-start gap-3 p-3.5 rounded-xl bg-surface border border-slate-200/70">
+            <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </span>
+            <span class="text-sm text-navy leading-relaxed">${escapeHtml(str)}</span>
+          </li>
+        `
+        )
+        .join('');
+
+      // E. Areas to Improve
+      const impList = document.getElementById('improvements-list');
+      impList.innerHTML = data.improvements
+        .map((imp, idx) => {
+          const p = (imp.priority || 'Medium').toLowerCase();
+          const pStyle =
+            p === 'high'
+              ? 'bg-red-50 text-red-700 border-red-200'
+              : p === 'medium'
+              ? 'bg-amber-50 text-amber-700 border-amber-200'
+              : 'bg-blue-50 text-electric border-blue-200';
+
+          return `
+            <div class="p-4 rounded-2xl bg-surface border border-slate-200/80 flex flex-col justify-between gap-2">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border ${pStyle}">
+                    ${escapeHtml(imp.priority || 'Medium')} Priority
+                  </span>
+                  <span class="text-[11px] font-bold text-emerald-600">${escapeHtml(imp.impactPoints || '+3 to +6 pts')}</span>
+                </div>
+                <h3 class="text-sm font-bold text-navy">${idx + 1}. ${escapeHtml(imp.title)}</h3>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">${escapeHtml(imp.description)}</p>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // ==================== INTERACTIVE IMPROVEMENT CHECKLIST MODAL ====================
+    const checklistModal = document.getElementById('checklist-modal');
+
+    function openChecklistModal() {
+      if (!appState.analysisResult) return;
+      renderChecklistItems();
+      checklistModal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeChecklistModal() {
+      checklistModal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function renderChecklistItems() {
+      const items = appState.analysisResult.improvements || [];
+      const container = document.getElementById('checklist-items-container');
+
+      const completedCount = appState.checklistCompleted.size;
+      const pct = items.length > 0 ? Math.round((completedCount / items.length) * 100) : 0;
+      document.getElementById('checklist-progress-text').textContent = `${completedCount} of ${items.length} completed`;
+      document.getElementById('checklist-progress-bar').style.width = `${pct}%`;
+
+      container.innerHTML = items
+        .map((imp, idx) => {
+          const checked = appState.checklistCompleted.has(idx);
+          return `
+            <label class="flex items-start gap-3.5 p-4 rounded-2xl border cursor-pointer transition-all ${
+              checked ? 'bg-emerald-50/60 border-emerald-200' : 'bg-white border-slate-200 hover:border-electric/50'
+            }">
+              <input type="checkbox" data-check-idx="${idx}" ${checked ? 'checked' : ''} class="mt-1 w-4 h-4 rounded text-electric focus:ring-electric cursor-pointer" />
+              <div class="flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-bold ${checked ? 'line-through text-slate-400' : 'text-navy'}">${escapeHtml(imp.title)}</span>
+                  <span class="text-[11px] font-semibold text-electric shrink-0">${escapeHtml(imp.impactPoints || '')}</span>
+                </div>
+                <p class="text-xs mt-1 ${checked ? 'text-slate-400' : 'text-slate-600'} leading-relaxed">${escapeHtml(imp.description)}</p>
+              </div>
+            </label>
+          `;
+        })
+        .join('');
+
+      container.querySelectorAll('input[type="checkbox"]').forEach((cb) => {
+        cb.addEventListener('change', (e) => {
+          const i = Number(e.target.getAttribute('data-check-idx'));
+          if (e.target.checked) appState.checklistCompleted.add(i);
+          else appState.checklistCompleted.delete(i);
+          renderChecklistItems();
+        });
+      });
+    }
+
+    document.getElementById('action-improve-checklist').addEventListener('click', openChecklistModal);
+    document.getElementById('close-checklist-modal').addEventListener('click', closeChecklistModal);
+    document.getElementById('checklist-done-btn').addEventListener('click', closeChecklistModal);
+    checklistModal.addEventListener('click', (e) => {
+      if (e.target === checklistModal) closeChecklistModal();
+    });
+
+    // ==================== DOWNLOADABLE PDF REPORT (jsPDF) ====================
+    function downloadPdfReport() {
+      if (!appState.analysisResult || !window.jspdf) {
+        showToast('Unable to generate PDF report at this moment.', 'error');
+        return;
+      }
+      try {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ unit: 'pt', format: 'a4' });
+        const data = appState.analysisResult;
+        const pageW = doc.internal.pageSize.getWidth();
+        const pageH = doc.internal.pageSize.getHeight();
+        const margin = 44;
+        const contentW = pageW - margin * 2;
+        let y = 48;
+
+        const ensureSpace = (needed = 60) => {
+          if (y + needed > pageH - 48) {
+            doc.addPage();
+            y = 48;
+          }
+        };
+
+        // Header Banner
+        doc.setFillColor(16, 27, 61);
+        doc.roundedRect(margin, y, contentW, 68, 8, 8, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(18);
+        doc.text('RESUMEIQ — Placement Readiness Report', margin + 18, y + 28);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(10);
+        doc.setTextColor(203, 213, 225);
+        const fileLabel = appState.uploadedFile ? appState.uploadedFile.name : 'Uploaded Resume';
+        doc.text(`File: ${fileLabel}   |   Date: ${new Date().toLocaleDateString()}`, margin + 18, y + 48);
+        y += 88;
+
+        // Overall Score & Readiness Summary
+        doc.setFillColor(244, 247, 252);
+        doc.roundedRect(margin, y, contentW, 74, 8, 8, 'F');
+        doc.setTextColor(16, 27, 61);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(22);
+        doc.text(`${data.overallScore}/100`, margin + 18, y + 34);
+        doc.setFontSize(12);
+        doc.setTextColor(65, 105, 225);
+        doc.text(data.ratingLabel, margin + 115, y + 28);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9.5);
+        doc.setTextColor(71, 85, 105);
+        doc.text(`Placement Readiness: ${data.placementReadiness.level}`, margin + 115, y + 46);
+        doc.setFontSize(8.5);
+        doc.text('Note: Resume quality assessment only; not a guarantee of placement or interview selection.', margin + 18, y + 62);
+        y += 94;
+
+        // Section-Wise Breakdown
+        doc.setTextColor(16, 27, 61);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(13);
+        doc.text('1. Section-Wise Evaluation (Weighted 100-Point Rubric)', margin, y);
+        y += 18;
+
+        data.sections.forEach((sec) => {
+          ensureSpace(72);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(10.5);
+          doc.setTextColor(16, 27, 61);
+          doc.text(`${sec.name} — ${sec.score}/${sec.maxScore} (${sec.status})`, margin, y);
+          y += 14;
+
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(9.5);
+          doc.setTextColor(71, 85, 105);
+          const expLines = doc.splitTextToSize(`Feedback: ${sec.explanation}`, contentW);
+          doc.text(expLines, margin + 8, y);
+          y += expLines.length * 12 + 4;
+
+          const sugLines = doc.splitTextToSize(`Suggestion: ${sec.suggestions}`, contentW);
+          doc.text(sugLines, margin + 8, y);
+          y += sugLines.length * 12 + 12;
+        });
+
+        // Missing Sections Check
+        ensureSpace(90);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(13);
+        doc.setTextColor(16, 27, 61);
+        doc.text('2. Resume Section Checklist', margin, y);
+        y += 16;
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9.5);
+        data.missingSections.forEach((m) => {
+          ensureSpace(18);
+          doc.setTextColor(m.present ? 5 : 180, m.present ? 150 : 83, m.present ? 105 : 9);
+          doc.text(`${m.present ? '[PRESENT]' : '[MISSING]'} ${m.name}: ${m.note}`, margin + 8, y);
+          y += 14;
+        });
+        y += 10;
+
+        // Strengths
+        ensureSpace(70);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(13);
+        doc.setTextColor(16, 27, 61);
+        doc.text('3. Key Resume Strengths', margin, y);
+        y += 16;
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9.5);
+        doc.setTextColor(51, 65, 85);
+        data.strengths.forEach((s) => {
+          const lines = doc.splitTextToSize(`• ${s}`, contentW - 8);
+          ensureSpace(lines.length * 13 + 6);
+          doc.text(lines, margin + 8, y);
+          y += lines.length * 13 + 4;
+        });
+        y += 10;
+
+        // Improvement Roadmap
+        ensureSpace(70);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(13);
+        doc.setTextColor(16, 27, 61);
+        doc.text('4. Prioritized Improvement Roadmap', margin, y);
+        y += 16;
+
+        data.improvements.forEach((imp, idx) => {
+          const lines = doc.splitTextToSize(`${idx + 1}. [${imp.priority} Priority | ${imp.impactPoints}] ${imp.title}: ${imp.description}`, contentW - 8);
+          ensureSpace(lines.length * 13 + 8);
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(9.5);
+          doc.setTextColor(51, 65, 85);
+          doc.text(lines, margin + 8, y);
+          y += lines.length * 13 + 6;
+        });
+
+        const safeName = (appState.uploadedFile?.name || 'resume').replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '_');
+        doc.save(`RESUMEIQ_Report_${safeName}.pdf`);
+        showToast('PDF Analysis Report downloaded!', 'success');
+      } catch (err) {
+        console.error('PDF export error:', err);
+        showToast('Failed to export PDF report. Please try again.', 'error');
+      }
+    }
+
+    document.getElementById('action-download-pdf').addEventListener('click', downloadPdfReport);
+    document.getElementById('top-download-btn').addEventListener('click', downloadPdfReport);
+
+    // Analyze Another Resume
+    function resetAndUploadAnother() {
+      clearUploadState();
+      appState.analysisResult = null;
+      switchView('upload');
+    }
+    document.getElementById('action-analyze-another').addEventListener('click', resetAndUploadAnother);
+    document.getElementById('top-reanalyze-btn').addEventListener('click', resetAndUploadAnother);
+  </script>
+</body>
+</html>
